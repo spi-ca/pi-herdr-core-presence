@@ -1,0 +1,4 @@
+node_modules/
+.bun-cache/
+.bun-tmp/
+.test-*/

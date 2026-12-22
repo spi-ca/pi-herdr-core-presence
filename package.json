@@ -1,0 +1,30 @@
+{
+  "name": "pi-herdr-core-presence",
+  "version": "2026.1223.1",
+  "private": true,
+  "description": "Sanitized Pi presence for Herdr Core terminals",
+  "type": "module",
+  "main": "index.ts",
+  "files": ["index.ts", "src", "README.md", "CHANGELOG.md"],
+  "keywords": ["pi-package", "herdr-core", "presence"],
+  "engines": { "bun": ">=1.4.2" },
+  "pi": { "extensions": ["./index.ts"] },
+  "scripts": {
+    "list": "bun src/cli.ts list",
+    "attach": "bun src/cli.ts attach",
+    "test": "bun test",
+    "check": "tsc --noEmit",
+    "ci": "bun run check && bun run test"
+  },
+  "dependencies": {
+    "@pi/presence": "github:spi-ca/pi-presence#v2-20261223-1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@types/bun": "1.4.2",
+    "typescript": "5.9.3"
+  }
+}

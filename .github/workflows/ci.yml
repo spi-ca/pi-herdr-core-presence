@@ -1,0 +1,37 @@
+name: Core presence
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - run: bun run ci
+      - name: Verify installed archive without a live agent
+        run: |
+          set -euo pipefail
+          bun pm pack --ignore-scripts --destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP/probe"
+          echo '{"private":true}' > package.json
+          bun add --ignore-scripts "$RUNNER_TEMP"/pi-herdr-core-presence-*.tgz
+          bun --no-install -e '
+            import activate from "pi-herdr-core-presence";
+            const events = new Set();
+            activate({events: {on() {}}, on: name => events.add(name)});
+            for (const name of ["session_start", "session_shutdown", "message_end", "tool_result"]) {
+              if (!events.has(name)) throw new Error(`missing ${name}`);
+            }
+          '

@@ -10,6 +10,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pi: ["1.8.0", "1.11.0"]
+    env:
+      PI_HOST_VERSION: ${{ matrix.pi }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -17,7 +23,29 @@ jobs:
       - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76
         with:
           bun-version: latest
-      - run: bun install --frozen-lockfile --ignore-scripts
+      - if: matrix.pi == '1.8.0'
+        run: bun install --frozen-lockfile --ignore-scripts
+      - if: matrix.pi == '1.11.0'
+        name: Install temporary Pi 1.11.0 graph
+        run: |
+          set -euo pipefail
+          manifest="$(mktemp)"
+          cp package.json "$manifest"
+          trap 'cp "$manifest" package.json; rm -f -- "$manifest"' EXIT
+          bun --no-env-file -e '
+            const manifest = await Bun.file("package.json").json();
+            const graph = Object.fromEntries(["agent-core", "ai", "codemode", "coding-agent", "mcp", "schema", "telemetry", "tui"].map(name => [`@earendil-works/pi-${name}`, process.env.PI_HOST_VERSION]));
+            Object.assign(manifest.devDependencies, graph);
+            manifest.overrides = graph;
+            await Bun.write("package.json", JSON.stringify(manifest));
+          '
+          bun install --no-save --ignore-scripts
+          bun --no-env-file -e '
+            for (const [name, version] of Object.entries((await Bun.file("package.json").json()).overrides)) {
+              const actual = await Bun.file(`node_modules/${name}/package.json`).json();
+              if (actual.name !== name || actual.version !== version) throw new Error(`Unexpected Pi package: ${actual.name}@${actual.version}`);
+            }
+          '
       - run: bun run ci
       - name: Verify installed archive without a live agent
         run: |
@@ -26,9 +54,11 @@ jobs:
           mkdir "$RUNNER_TEMP/probe"
           cd "$RUNNER_TEMP/probe"
           echo '{"private":true}' > package.json
-          bun add --ignore-scripts "$RUNNER_TEMP"/pi-herdr-core-presence-*.tgz
+          bun add --exact --ignore-scripts "$RUNNER_TEMP"/pi-herdr-core-presence-*.tgz "@earendil-works/pi-coding-agent@$PI_HOST_VERSION"
           bun --no-install -e '
+            import { VERSION } from "@earendil-works/pi-coding-agent";
             import activate from "pi-herdr-core-presence";
+            if (VERSION !== process.env.PI_HOST_VERSION) throw new Error(`Unexpected Pi host ${VERSION}`);
             const events = new Set();
             activate({events: {on() {}}, on: name => events.add(name)});
             for (const name of ["session_start", "session_shutdown", "message_end", "tool_result"]) {

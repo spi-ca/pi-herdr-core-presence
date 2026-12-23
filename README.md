@@ -1,6 +1,6 @@
 # Pi presence for Herdr Core
 
-Pi **1.8.0**, Herdr Core **0.1.23** (`herdr-core` / `hc`), and Bun ≥1.4.2 on Unix. The extension publishes bounded presence data to Core's local Unix socket. Pi still owns its native root OSC 7501 status and OSC 7577 resume command. This package does not send notifications, install a client, start a server, or run a background process.
+Pi **1.8.0** (locked development baseline) or **1.11.0** (separate compatibility CI), Herdr Core **0.1.23** (`herdr-core` / `hc`), and Bun ≥1.4.2 on Unix. The extension publishes bounded presence data to Core's local Unix socket. Pi still owns its native root OSC 7501 status and OSC 7577 resume command. This package does not send notifications, install a client, start a server, or run a background process.
 
 ## Run and inspect
 

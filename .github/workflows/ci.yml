@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pi: ["1.8.0", "1.11.0"]
+        pi: ["1.8.0", "1.12.0"]
     env:
       PI_HOST_VERSION: ${{ matrix.pi }}
     steps:
@@ -25,8 +25,8 @@ jobs:
           bun-version: latest
       - if: matrix.pi == '1.8.0'
         run: bun install --frozen-lockfile --ignore-scripts
-      - if: matrix.pi == '1.11.0'
-        name: Install temporary Pi 1.11.0 graph
+      - if: matrix.pi == '1.12.0'
+        name: Install temporary Pi 1.12.0 graph
         run: |
           set -euo pipefail
           manifest="$(mktemp)"

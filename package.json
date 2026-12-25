@@ -1,6 +1,6 @@
 {
   "name": "pi-herdr-core-presence",
-  "version": "2026.1223.2",
+  "version": "2026.1226.1",
   "private": true,
   "description": "Sanitized Pi presence for Herdr Core terminals",
   "type": "module",
